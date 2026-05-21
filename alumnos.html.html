@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<!-- saved from url=(0033)file:///H:/angy/index4%20(3).html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>Sistema CETAC 12 Avanzado</title>
+
+<style>
+body {margin:0;font-family:Arial;overflow-x:hidden;}
+
+/* FONDO FOTO REAL HD DE NY NOCHE */
+body {
+    background:
+        linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.3)),
+        url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=2070&auto=format&fit=crop')
+        no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* NEBLINA/NIEBLA MÓVIL PARA REALISMO */
+.neblina {
+    position:fixed;
+    top:0; left:0; width:200%; height:100%;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency="0.005" numOctaves="3"/><feColorMatrix values="0 0 0 0 1 0 0 1 0 0 0 0 1 0 0.03 0"/></filter><rect width="100%" height="100%" filter="url(%23f)"/></svg>');
+    animation: moverNeblina 80s linear infinite;
+    z-index:-1;
+    opacity:0.6;
+}
+@keyframes moverNeblina {
+    from {transform: translateX(0);} to {transform: translateX(-50%);}
+}
+
+/* DESTELLOS DE LUCES EN EDIFICIOS */
+.destellos {
+    position:fixed;
+    top:0; left:0; width:100%; height:100%;
+    z-index:-1;
+    pointer-events:none;
+}
+.destellos::before {
+    content:'';
+    position:absolute;
+    top:35%; left:48%;
+    width:3px; height:3px;
+    background:#fff;
+    border-radius:50%;
+    box-shadow:
+        0 0 15px 3px rgba(255,255,255,0.8),
+        -200px 100px 0 1px rgba(255,235,59,0.6),
+        -180px 120px 0 1px rgba(255,255,255,0.7),
+        150px 80px 0 1px rgba(255,235,59,0.5),
+        180px 110px 0 1px rgba(255,255,255,0.6),
+        -100px -50px 0 1px rgba(255,235,59,0.4);
+    animation: brillarEdificios 4s ease-in-out infinite;
+}
+@keyframes brillarEdificios {
+    0%, 100% {opacity:0.4;}
+    50% {opacity:1;}
+}
+
+/* ESTRELLAS FUGACES SUTILES */
+.estrella-fugaz {
+    position:fixed;
+    width:100px; height:1px;
+    background:linear-gradient(90deg, transparent, white, transparent);
+    opacity:0;
+    z-index:0;
+}
+.estrella-fugaz:nth-child(1) {
+    top:20%; left:-100px;
+    animation: fugaz 10s linear infinite;
+}
+.estrella-fugaz:nth-child(2) {
+    top:10%; left:-100px;
+    animation: fugaz 14s linear infinite 5s;
+}
+@keyframes fugaz {
+    0% {opacity:0; transform: translateX(0) rotate(-15deg);}
+    10% {opacity:1;}
+    20% {opacity:0; transform: translateX(120vw) rotate(-15deg);}
+    100% {opacity:0;}
+}
+
+/* ONDAS DE AGUA EN LA PARTE DE ABAJO */
+.agua {
+    position:fixed;
+    bottom:0; left:0; width:100%; height:20%;
+    background: linear-gradient(to top, rgba(0,30,60,0.7), transparent);
+    z-index:0;
+}
+.agua::after {
+    content:'';
+    position:absolute;
+    bottom:0; left:0; width:200%; height:100%;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="20"><path d="M0 10 Q 50 0, 100 10 T 200 10" stroke="rgba(255,255,255,0.1)" fill="none"/></svg>') repeat-x;
+    animation: ondas 6s linear infinite;
+}
+@keyframes ondas {
+    from {transform: translateX(0);} to {transform: translateX(-50%);}
+}
+
+#login {text-align:center;margin-top:100px; position:relative; z-index:2;}
+#login h2 {color:white; text-shadow: 0 0 25px rgba(0,0,0,1), 0 0 10px rgba(255,255,255,0.5); font-size:32px;}
+input {padding:10px;margin:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.9);}
+button {padding:10px 15px;background:#003366;color:white;border:none;cursor:pointer;border-radius:6px;transition:0.3s;}
+button:hover {background:#0055aa;box-shadow:0 0 15px rgba(0,85,170,0.6);}
+
+.sidebar {
+    width:220px;height:100vh;background:rgba(0,20,50,0.85);
+    position:fixed;color:white;backdrop-filter:blur(15px);
+    border-right:1px solid rgba(255,255,255,0.1);
+}
+.sidebar h2 {text-align:center;text-shadow:0 0 10px rgba(255,255,255,0.3);}
+.sidebar button {
+    width:100%;background:none;color:white;
+    text-align:left;padding:12px;border:none;
+    transition:0.3s;
+}
+.sidebar button:hover {background:rgba(0,80,160,0.6);padding-left:20px;}
+
+.main {margin-left:220px;padding:20px;position:relative;z-index:1;}
+
+.card {
+    background:rgba(255,255,255,0.95);padding:20px;margin:10px 0;
+    border-radius:12px; box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    backdrop-filter:blur(10px);
+}
+
+table {width:100%;border-collapse:collapse;}
+td,th {border:1px solid #ccc;padding:8px;text-align:center;}
+
+.seccion {display:none;}
+.activa {display:block;}
+</style>
+</head>
+
+<body>
+
+<!-- CAPAS DE REALISMO -->
+<div class="neblina"></div>
+<div class="destellos"></div>
+<div class="estrella-fugaz"></div>
+<div class="estrella-fugaz"></div>
+<div class="agua"></div>
+
+<!-- LOGIN -->
+<div id="login" style="display: none;">
+    <h2>Sistema CETAC 12</h2>
+    <input id="usuario" placeholder="Usuario"><br>
+    <input id="password" type="password" placeholder="Contraseña"><br>
+    <button onclick="entrar()">Ingresar</button>
+</div>
+
+<!-- APP -->
+<div id="app" style="display: block;">
+
+<div class="sidebar">
+    <h2>CETAC 12</h2>
+    <button onclick="mostrar(&#39;dashboard&#39;)">Inicio</button>
+    <button onclick="mostrar(&#39;registro&#39;)">Registrar</button>
+    <button onclick="mostrar(&#39;lista&#39;)">Alumnos</button>
+    <button onclick="mostrar(&#39;calificaciones&#39;)">Calificaciones</button>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="seccion">
+    <div class="card">
+        <h2>Panel Principal</h2>
+        <p>Sistema escolar con gestión completa</p>
+    </div>
+</div>
+
+<!-- REGISTRO -->
+<div id="registro" class="seccion">
+    <div class="card">
+        <h2>Registrar Alumno</h2>
+        <input id="nombre" placeholder="Nombre">
+        <input id="grupo" placeholder="Grupo">
+        <button onclick="registrar()">Guardar</button>
+    </div>
+</div>
+
+<!-- LISTA -->
+<div id="lista" class="seccion activa">
+    <div class="card">
+        <h2>Lista de Alumnos</h2>
+        <table id="tablaAlumnos"><tbody><tr><th>Nombre</th><th>Grupo</th><th>Acciones</th></tr></tbody>
+        <tbody><tr>
+        <td>AGUILERA MUÑOZ RICARDO </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(0)">Editar</button><button onclick="eliminar(0)">Eliminar</button>
+        <tbody><tr>
+        <td>ARIAS ROLDAN ANDREA GUADALUPE</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(1)">Editar</button><button onclick="eliminar(1)">Eliminar</button>
+        <tbody><tr>
+        <td>BARAJAS MUÑOZ JOSE MIGUEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(2)">Editar</button><button onclick="eliminar(2)">Eliminar</button>
+        <tbody><tr>
+        <td>BUSTAMANTE MEDINA DIEGO DE JESUS</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(3)">Editar</button><button onclick="eliminar(3)">Eliminar</button>
+        <tbody><tr>
+        <td>CABRERA BARRON CESAR OSWALDO</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(4)">Editar</button><button onclick="eliminar(4)">Eliminar</button>
+        <tbody><tr>
+        <td>CIFUENTES GONZALEZ DAVID OSWALDO</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(5)">Editar</button><button onclick="eliminar(5)">Eliminar</button>
+        <tbody><tr>
+        <td>COLCHADO AGUILAR CHRISTIAN ALEJANDRO</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(6)">Editar</button><button onclick="eliminar(6)">Eliminar</button>
+        <tbody><tr>
+        <td>DAVALOS GONZALEZ JONATHAN DANIEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(7)">Editar</button><button onclick="eliminar(7)">Eliminar</button>
+        <tbody><tr>
+        <td>FERNANDEZ VICTORINO JOCELYN VIVIANA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(8)">Editar</button><button onclick="eliminar(8)">Eliminar</button>
+        <tbody><tr>
+        <td>FERRER SANCHEZ LESLIE ESMERALDA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(9)">Editar</button><button onclick="eliminar(9)">Eliminar</button>
+        <tbody><tr>
+        <td>GARCIA RAMIREZ CINTHYA ISABEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(10)">Editar</button><button onclick="eliminar(10)">Eliminar</button>
+        <tbody><tr>
+        <td>GONZALEZ GONZALEZ AARON EMMANUEL </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(11)">Editar</button><button onclick="eliminar(11)">Eliminar</button>
+        <tbody><tr>
+        <td>GONZALEZ RODRIGUEZ ANGELIQUE GUADALUPE</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(12)">Editar</button><button onclick="eliminar(12)">Eliminar</button>
+        <tbody><tr>
+        <td>JARAMILLO MARTINEZ GLORIA VALERIA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(13)">Editar</button><button onclick="eliminar(13)">Eliminar</button>
+        <tbody><tr>
+        <td>JASSO GONZALEZ CRISTOPHER LEONEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(14)">Editar</button><button onclick="eliminar(14)">Eliminar</button>
+        <tbody><tr>
+        <td>MAÑON JACOBO EDWIN DE JESUS </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(15)">Editar</button><button onclick="eliminar(15)">Eliminar</button>
+        <tbody><tr>
+        <td>MONJARAZ MONJARAZ JENIFER PAOLA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(16)">Editar</button><button onclick="eliminar(16)">Eliminar</button>
+        <tbody><tr>
+        <td>NICASIO MEDINA XIMENA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(17)">Editar</button><button onclick="eliminar(17)">Eliminar</button>
+        <tbody><tr>
+        <td>PALACIOS CAMACHO LUIS ANGEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(18)">Editar</button><button onclick="eliminar(18)">Eliminar</button>
+        <tbody><tr>
+        <td>PEREZ LUNA ANA PAOLA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(19)">Editar</button><button onclick="eliminar(19)">Eliminar</button>
+        <tbody><tr>
+        <td>PONCE ESTRADA FERNANDA JAQUELINE </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(20)">Editar</button><button onclick="eliminar(20)">Eliminar</button>
+        <tbody><tr>
+        <td>RAMIREZ FLORES OSCAR ARMANDO</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(21)">Editar</button><button onclick="eliminar(21)">Eliminar</button>
+        <tbody><tr>
+        <td>RAMIREZ RAMIREZ ALAN EMILIO </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(22)">Editar</button><button onclick="eliminar(22)">Eliminar</button>
+        <tbody><tr>
+        <td>RIVAS ORNELAS ANGEL GERARDO </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(23)">Editar</button><button onclick="eliminar(23)">Eliminar</button>
+        <tbody><tr>
+        <td>ROCHA SANCHEZ CRISTOFER YANDEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(24)">Editar</button><button onclick="eliminar(24)">Eliminar</button>
+        <tbody><tr>
+        <td>ROMERO SANTOS MARIA FERNANDA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(25)">Editar</button><button onclick="eliminar(25)">Eliminar</button>
+        <tbody><tr>
+        <td>SANCHEZ GONZALEZ ANGELA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(26)">Editar</button><button onclick="eliminar(26)">Eliminar</button>
+        <tbody><tr>
+        <td>SAUCEDO GUTIERREZ CAMILA AYELEN </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(27)">Editar</button><button onclick="eliminar(27)">Eliminar</button>
+        <tbody><tr>
+        <td>TRUJILLO PALMA JUAN DIEGO </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(28)">Editar</button><button onclick="eliminar(28)">Eliminar</button>
+        <tbody><tr>
+        <td>URIBE CARRANZA FLOR PAULINA </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(29)">Editar</button><button onclick="eliminar(29)">Eliminar</button>
+        <tbody><tr>
+        <td>URRUTIA SANCHEZ BRAYAN URIEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(30)">Editar</button><button onclick="eliminar(30)">Eliminar</button>
+        <tbody><tr>
+        <td>VARGAS CRESPO ANDREA GUADALUPE </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(31)">Editar</button><button onclick="eliminar(31)">Eliminar</button>
+        <tbody><tr>
+        <td>VAZQUEZ ANDRADE GIOVANNA GUADALUPE </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(32)">Editar</button><button onclick="eliminar(32)">Eliminar</button>
+        <tbody><tr>
+        <td>VILLALOBOS LLAMAS JONATHAN ALEJANDRO </td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(33)">Editar</button><button onclick="eliminar(33)">Eliminar</button>
+        <tbody><tr>
+        <td>ZAMUDIO JUARE ANGEL MIGUEL</td>
+        <td>Programacion A</td>
+        
+        
+        
+        </tr></tbody><button onclick="editar(34)">Editar</button><button onclick="eliminar(34)">Eliminar</button></table>
+    </div>
+</div>
+
+<!-- CALIFICACIONES -->
+<div id="calificaciones" class="seccion">
+    <div class="card">
+        <h2>Agregar Calificación</h2>
+        <input id="alumnoCal" placeholder="Nombre">
+        <input id="calificacion" placeholder="Calificación">
+        <button onclick="guardarCalificacion()">Guardar</button>
+    </div>
+
+    <div class="card">
+        <h2>Calificaciones</h2>
+        <table id="tablaCalificaciones"><tbody><tr><th>Nombre</th><th>Calificación</th><th>Acción</th></tr></tbody>
+        <tbody><tr>
+        <td>AGUILERA MUÑOZ RICARDO</td>
+        <td>7</td>
+        <td><button onclick="eliminarCal(0)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>ARIAS ROLDAN ANDREA GUADALUPE</td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(1)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>BARAJAS MUÑOZ JOSE MIGUEL </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(2)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>BUSTAMANTE MEDINA DIEGO DE JESUS</td>
+        <td>8.5</td>
+        <td><button onclick="eliminarCal(3)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>CABRERA BARRON CESAR OSWALDO </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(4)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>CIFUENTES GONZALEZ DAVID OSWALDO </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(5)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>COLCHADO AGUILAR CHRISTIAN ALEJANDRO</td>
+        <td>7</td>
+        <td><button onclick="eliminarCal(6)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>DAVALOS GONZALEZ JONATHAN DANIEL</td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(7)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>FERNANDEZ VICTORINO JOCELYN VIVIANA </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(8)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>FERRER SANCHEZ LESLIE ESMERALDA </td>
+        <td>8.5</td>
+        <td><button onclick="eliminarCal(9)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>GARCIA RAMIREZ CINTHYA ISABEL</td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(10)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>GONZALEZ GONZALEZ AARON EMMANUEL </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(11)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>GONZALEZ RODRIGUEZ ANGELIQUE GUADALUPE</td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(12)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>JARAMILLO MARTINEZ GLORIA VALERIA </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(13)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>JASSO GONZALEZ CRISTOPHER LEONEL </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(14)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>MAÑON JACOBO EDWIN DE JESUS</td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(15)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>MONJARAZ MONJARAZ JENIFER PAOLA </td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(16)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>NICASIO MEDINA XIMENA </td>
+        <td>8.5</td>
+        <td><button onclick="eliminarCal(17)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>PEREZ LUNA ANA PAOLA </td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(18)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>PONCE ESTRADA FERNANDA JAQUELYNE </td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(19)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>RAMIREZ FLORES OSCAR ARMANDO </td>
+        <td>5</td>
+        <td><button onclick="eliminarCal(20)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>RAMIREZ RAMIREZ ALAN EMILIO </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(21)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>RIVAS ORNELAS ANGEL GERARDO </td>
+        <td>7</td>
+        <td><button onclick="eliminarCal(22)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>ROCHA SANCHEZ CRISTOFER YANDEL </td>
+        <td>7</td>
+        <td><button onclick="eliminarCal(23)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>ROMERO SANTOS MARIA FERNANDA </td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(24)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>SANCHEZ GONZALEZ ANGELA </td>
+        <td>8.5</td>
+        <td><button onclick="eliminarCal(25)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>SAUCEDO GUTIERREZ CAMILA AYELEN </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(26)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>TRUJILLO PALMA JUAN DIEGO </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(27)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>URIBE CARRANZA FLOR PAULINA </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(28)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>URRUTIA SANCHEZ BRAYAN URIEL </td>
+        <td>8</td>
+        <td><button onclick="eliminarCal(29)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>VARGAS CRESPO ANDREA GUADALUPE </td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(30)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>VAZQUEZ ANDRADE GIOVANNA GUADALUPE </td>
+        <td>9</td>
+        <td><button onclick="eliminarCal(31)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>VILLALOBOS LLAMAS JONATHAN ALEJANDRO </td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(32)">Eliminar</button></td>
+        </tr></tbody>
+        <tbody><tr>
+        <td>ZAMUDIO JUAREZ ANGEL MIGUEL</td>
+        <td>7.5</td>
+        <td><button onclick="eliminarCal(33)">Eliminar</button></td>
+        </tr></tbody>
+    <tbody><tr>
+    <td><b>PROMEDIO</b></td>
+    <td colspan="2"><b>7.85</b></td>
+    </tr></tbody></table>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+// LOGIN
+function entrar(){
+    let u=document.getElementById("usuario").value;
+    let p=document.getElementById("password").value;
+
+    if(u==="admin" && p==="1234"){
+        login.style.display="none";
+        app.style.display="block";
+        cargarAlumnos();
+        cargarCalificaciones();
+    } else alert("Error");
+}
+
+// NAVEGACIÓN
+function mostrar(sec){
+    document.querySelectorAll(".seccion").forEach(s=>s.classList.remove("activa"));
+    document.getElementById(sec).classList.add("activa");
+}
+
+// REGISTRAR
+function registrar(){
+    let nombre=document.getElementById("nombre").value;
+    let grupo=document.getElementById("grupo").value;
+
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"))||[];
+    alumnos.push({nombre,grupo});
+    localStorage.setItem("alumnos",JSON.stringify(alumnos));
+
+    cargarAlumnos();
+    alert("Alumno agregado");
+}
+
+// MOSTRAR ALUMNOS + EDITAR + ELIMINAR
+function cargarAlumnos(){
+    let tabla=document.getElementById("tablaAlumnos");
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"))||[];
+
+    tabla.innerHTML="<tr><th>Nombre</th><th>Grupo</th><th>Acciones</th></tr>";
+
+    alumnos.forEach((a,i)=>{
+        tabla.innerHTML+=`
+        <tr>
+        <td>${a.nombre}</td>
+        <td>${a.grupo}</td>
+        <button onclick="editar(${i})">Editar</button>
+        <button onclick="eliminar(${i})">Eliminar</button>
+        </td>
+        </tr>`;
+    });
+}
+
+// EDITAR
+function editar(i){
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"));
+    let nuevoNombre=prompt("Nuevo nombre:", alumnos[i].nombre);
+    let nuevoGrupo=prompt("Nuevo grupo:", alumnos[i].grupo);
+
+    if(nuevoNombre && nuevoGrupo){
+        alumnos[i]={nombre:nuevoNombre,grupo:nuevoGrupo};
+        localStorage.setItem("alumnos",JSON.stringify(alumnos));
+        cargarAlumnos();
+    }
+}
+
+// ELIMINAR
+function eliminar(i){
+    let alumnos=JSON.parse(localStorage.getItem("alumnos"));
+    alumnos.splice(i,1);
+    localStorage.setItem("alumnos",JSON.stringify(alumnos));
+    cargarAlumnos();
+}
+
+// CALIFICACIONES
+function guardarCalificacion(){
+    let nombre=document.getElementById("alumnoCal").value;
+    let cal=parseFloat(document.getElementById("calificacion").value);
+
+    let calificaciones=JSON.parse(localStorage.getItem("calificaciones"))||[];
+    calificaciones.push({nombre,cal});
+    localStorage.setItem("calificaciones",JSON.stringify(calificaciones));
+
+    cargarCalificaciones();
+}
+
+// MOSTRAR CALIFICACIONES + PROMEDIO + ELIMINAR
+function cargarCalificaciones(){
+    let tabla=document.getElementById("tablaCalificaciones");
+    let datos=JSON.parse(localStorage.getItem("calificaciones"))||[];
+
+    tabla.innerHTML="<tr><th>Nombre</th><th>Calificación</th><th>Acción</th></tr>";
+
+    let suma=0;
+
+    datos.forEach((c,i)=>{
+        suma+=c.cal;
+
+        tabla.innerHTML+=`
+        <tr>
+        <td>${c.nombre}</td>
+        <td>${c.cal}</td>
+        <td><button onclick="eliminarCal(${i})">Eliminar</button></td>
+        </tr>`;
+    });
+
+    let promedio=datos.length? (suma/datos.length).toFixed(2):0;
+
+    tabla.innerHTML+=`
+    <tr>
+    <td><b>PROMEDIO</b></td>
+    <td colspan="2"><b>${promedio}</b></td>
+    </tr>`;
+}
+
+// ELIMINAR CALIFICACIÓN
+function eliminarCal(i){
+    let datos=JSON.parse(localStorage.getItem("calificaciones"));
+    datos.splice(i,1);
+    localStorage.setItem("calificaciones",JSON.stringify(datos));
+    cargarCalificaciones();
+}
+
+</script>
+
+
+</body></html>
